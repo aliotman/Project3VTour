@@ -1,0 +1,734 @@
+@model Project3VTour.Dtos.TourDtos.GetTourByIdDto
+@using Project3VTour.Dtos.TourDtos
+@using Project3VTour.Dtos.TourImageDtos
+@using Project3VTour.Dtos.TourPlanDtos
+@using Project3VTour.Dtos.ReviewDtos
+
+
+@{
+    Layout = null;
+
+    var tourPlans = ViewBag.Plans as List<GetTourPlanDto> ?? new List<GetTourPlanDto>();
+    var reviews = ViewBag.Reviews as List<ResultReviewByTourIdDto> ?? new List<ResultReviewByTourIdDto>();
+
+    var tourGallery = ViewBag.TourGallery as ResultTourImageDto;
+    var galleryImages = tourGallery?.ImageUrl ?? new List<string>();
+    var pixarImageUrl = tourGallery?.PixarImageUrl ?? "";
+
+    int remaining = (Model?.Capacity ?? 0) - (Model?.CurrentReservationCount ?? 0);
+    if (remaining < 0) remaining = 0;
+
+    double avgScore = reviews.Any() ? reviews.Average(r => r.Score) : 0;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>@(Model?.Title?.Tr ?? "Tur Detayı") – Horizon Tours</title>
+
+    <link rel="stylesheet" href="/vitour/app/css/app.css" />
+    <link rel="stylesheet" href="/vitour/app/css/jquery.fancybox.min.css" />
+
+    <style>
+        /* Galeri grid */
+        .ts-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: 220px 220px auto;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+            .ts-gallery-grid a {
+                display: block;
+                border-radius: 10px;
+                overflow: hidden;
+                position: relative;
+                background: #f0f0f0;
+            }
+
+                .ts-gallery-grid a img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    transition: transform .35s ease;
+                    display: block;
+                }
+
+                .ts-gallery-grid a:hover img {
+                    transform: scale(1.05);
+                }
+                /* 1. fotoğraf: sol sütun, 2 satır yüksekliği */
+                .ts-gallery-grid a:nth-child(1) {
+                    grid-column: 1;
+                    grid-row: 1 / 3;
+                }
+                /* 2. fotoğraf: orta üst */
+                .ts-gallery-grid a:nth-child(2) {
+                    grid-column: 2;
+                    grid-row: 1;
+                }
+                /* 3. fotoğraf: orta alt */
+                .ts-gallery-grid a:nth-child(3) {
+                    grid-column: 2;
+                    grid-row: 2;
+                }
+                /* 4. fotoğraf: sağ üst */
+                .ts-gallery-grid a:nth-child(4) {
+                    grid-column: 3;
+                    grid-row: 1;
+                }
+                /* 5. fotoğraf: sağ alt */
+                .ts-gallery-grid a:nth-child(5) {
+                    grid-column: 3;
+                    grid-row: 2;
+                }
+                /* 6. fotoğraf: tam genişlik alt satır */
+                .ts-gallery-grid a:nth-child(6) {
+                    grid-column: 1 / 4;
+                    grid-row: 3;
+                    height: 200px;
+                }
+
+        /* Lokasyon kutusu */
+        .ts-pixar-box {
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,.12);
+        }
+
+            .ts-pixar-box img {
+                width: 100%;
+                max-height: 420px;
+                object-fit: cover;
+            }
+
+        .ts-pixar-label {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            background: rgba(0,0,0,.55);
+            color: #fff;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            backdrop-filter: blur(4px);
+        }
+
+        .ts-toast {
+            display: none;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 14px;
+        }
+
+            .ts-toast.ok {
+                display: block;
+                background: #d1fae5;
+                color: #065f46;
+                border: 1px solid #6ee7b7;
+            }
+
+            .ts-toast.err {
+                display: block;
+                background: #fee2e2;
+                color: #991b1b;
+                border: 1px solid #fca5a5;
+            }
+
+        .ts-avg-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 28px;
+        }
+
+        .ts-avg-num {
+            font-size: 34px;
+            font-weight: 700;
+            color: #92400e;
+            line-height: 1;
+        }
+
+        .ts-avg-meta {
+            font-size: 12px;
+            color: #92400e;
+        }
+
+        .ts-empty {
+            text-align: center;
+            padding: 50px 20px;
+            color: #bbb;
+        }
+
+            .ts-empty i {
+                font-size: 44px;
+                display: block;
+                margin-bottom: 12px;
+                opacity: .35;
+            }
+
+        @@media (max-width: 767px) {
+            .ts-gallery-grid {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto;
+            }
+
+                .ts-gallery-grid a:nth-child(1),
+                .ts-gallery-grid a:nth-child(6) {
+                    grid-column: 1 / 3;
+                    grid-row: auto;
+                    height: 180px;
+                }
+
+                .ts-gallery-grid a:nth-child(2),
+                .ts-gallery-grid a:nth-child(3),
+                .ts-gallery-grid a:nth-child(4),
+                .ts-gallery-grid a:nth-child(5) {
+                    grid-column: auto;
+                    grid-row: auto;
+                    height: 130px;
+                }
+        }
+    </style>
+</head>
+
+<body class="body header-fixed">
+    <div id="wrapper">
+        <div id="pagee" class="clearfix">
+
+            <div class="preload preload-container">
+                <svg class="pl" width="240" height="240" viewBox="0 0 240 240">
+                    <circle class="pl__ring pl__ring--a" cx="120" cy="120" r="105" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 660" stroke-dashoffset="-330" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--b" cx="120" cy="120" r="35" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 220" stroke-dashoffset="-110" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--c" cx="85" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                    <circle class="pl__ring pl__ring--d" cx="155" cy="120" r="70" fill="none" stroke="#000" stroke-width="20" stroke-dasharray="0 440" stroke-linecap="round"></circle>
+                </svg>
+            </div>
+
+            @await Component.InvokeAsync("_TourHeadComponentPartial")
+
+            <main id="main">
+
+                <!-- Kapak görseli -->
+                <section>
+                    <div class="tf-container full">
+                        <div class="row">
+                            <div class="col-md-12">
+                                @if (!string.IsNullOrEmpty(Model?.CoverImageUrl))
+                                {
+                                    <img src="@Model.CoverImageUrl" alt="@Model.Title?.Tr"
+                                         style="width:100%; max-height:400px; object-fit:cover;" />
+                                }
+                                else
+                                {
+                                    <img src="/vitour/assets/images/page/breakcrumb2.jpg" alt="Tur" />
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- Tab navigasyon -->
+                <section class="tour-single">
+                    <div class="tf-container">
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <ul class="nav justify-content-between tab-tour-single"
+                                    id="pills-tab" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <a class="nav-link" asp-controller="Tour" asp-action="TourList">
+                                            <i class="icon-arrow-left"></i> Ana Sayfa
+                                        </a>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active" id="pills-information-tab"
+                                                data-bs-toggle="pill" data-bs-target="#pills-information"
+                                                type="button" role="tab" aria-selected="true">
+                                            <i class="icon-Vector-51"></i> Bilgiler
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="pills-tour-planing-tab"
+                                                data-bs-toggle="pill" data-bs-target="#pills-tour-planing"
+                                                type="button" role="tab" aria-selected="false">
+                                            <i class="icon-destination-2-1"></i> Tur Planı
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="pills-location-share-tab"
+                                                data-bs-toggle="pill" data-bs-target="#pills-location-share"
+                                                type="button" role="tab" aria-selected="false">
+                                            <i class="icon-map-1"></i> Lokasyonlar
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="pills-reviews-tab"
+                                                data-bs-toggle="pill" data-bs-target="#pills-reviews"
+                                                type="button" role="tab" aria-selected="false">
+                                            <i class="icon-favourite-1"></i> Yorumlar
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="pills-shot-gallery-tab"
+                                                data-bs-toggle="pill" data-bs-target="#pills-shot-gallery"
+                                                type="button" role="tab" aria-selected="false">
+                                            <i class="icon-image-gallery-1"></i> Fotoğraflar
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="row pd-main">
+                            <div class="col-lg-12">
+                                <div class="tab-content" id="pills-tabContent">
+
+
+                                    <!-- ══ 1. BİLGİLER ══════════════════════════════════════ -->
+                                    <div class="tab-pane fade show active" id="pills-information"
+                                         role="tabpanel" tabindex="0">
+                                        <div class="row">
+                                            <div class="col-lg-8">
+
+                                                <!-- Başlık & Fiyat -->
+                                                <div class="row mb-50">
+                                                    <div class="col-lg-12">
+                                                        <div class="inner-heading-wrap flex-two">
+                                                            <div class="inner-heading">
+                                                                @if (Model?.Badge > 0)
+                                                                {
+                                                                    <span class="feature">Öne Çıkan</span>
+                                                                }
+                                                                <h2 class="title">@Model?.Title?.Tr</h2>
+                                                                <ul class="flex-three list-wrap-heading">
+                                                                    <li class="flex-three">
+                                                                        <i class="icon-time-left"></i>
+                                                                        <span>@Model?.DayCount Gün</span>
+                                                                    </li>
+                                                                    <li class="flex-three">
+                                                                        <i class="icon-user"></i>
+                                                                        <span>Maks. @Model?.Capacity Kişi</span>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                            <div class="inner-price">
+                                                                @if (reviews.Any())
+                                                                {
+                                                                    <div class="flex-three">
+                                                                        <div class="start">
+                                                                            @for (int i = 1; i <= 5; i++)
+                                                                            {
+                                                                                <i class="icon-Star"></i>
+                                                                            }
+                                                                        </div>
+                                                                        <span class="review">(@reviews.Count Yorum)</span>
+                                                                    </div>
+                                                                }
+                                                                <p class="price-sale text-main">
+                                                                    ₺@Model?.Price.ToString("N0")
+                                                                </p>
+                                                                <small style="color:#aaa;">kişi başı</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Galeri önizleme: ImageUrl[0], [1], [2] -->
+                                                @if (galleryImages.Any())
+                                                {
+                                                    <div class="row mb-40 image-gallery-single">
+                                                        <div class="col-12 col-sm-6">
+                                                            <img src="@galleryImages[0]" alt="Tur"
+                                                                 style="width:100%;height:220px;object-fit:cover;border-radius:8px;" />
+                                                        </div>
+                                                        @if (galleryImages.Count > 1)
+                                                        {
+                                                            <div class="col-6 col-sm-3">
+                                                                <img src="@galleryImages[1]" alt="Tur"
+                                                                     style="width:100%;height:220px;object-fit:cover;border-radius:8px;" />
+                                                            </div>
+                                                        }
+                                                        @if (galleryImages.Count > 2)
+                                                        {
+                                                            <div class="col-6 col-sm-3">
+                                                                <img src="@galleryImages[2]" alt="Tur"
+                                                                     style="width:100%;height:220px;object-fit:cover;border-radius:8px;" />
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+
+                                                <div class="information-content-tour">
+                                                    <div class="description-wrap mb-40">
+                                                        <span class="description">Açıklama:</span>
+                                                        <p class="des">@Model?.Description</p>
+                                                    </div>
+
+                                                    <div class="expect-wrap mb-50">
+                                                        <h4 class="title mb-18">Tur Özeti</h4>
+                                                        <div class="expect flex-three">
+                                                            <span>Süre</span>
+                                                            <p>@Model?.DayCount Gün</p>
+                                                        </div>
+                                                        <div class="expect flex-three">
+                                                            <span>Toplam Kapasite</span>
+                                                            <p>@Model?.Capacity Kişi</p>
+                                                        </div>
+                                                        <div class="expect flex-three">
+                                                            <span>Kalan Kontenjan</span>
+                                                            <p>
+                                                                @if (remaining == 0)
+                                                                {
+                                                                    <span style="color:#ef4444;font-weight:600;">Kontenjan Doldu</span>
+                                                                }
+                                                                else if (remaining <= 3)
+                                                                {
+                                                                    <span style="color:#f59e0b;font-weight:600;">Son @remaining Kişilik Yer!</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span>@remaining Kişi</span>
+                                                                }
+                                                            </p>
+                                                        </div>
+                                                        <div class="expect flex-three">
+                                                            <span>Kişi Başı Fiyat</span>
+                                                            <p>₺@Model?.Price.ToString("N0")</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-4">
+                                                @await Html.PartialAsync("_BookingSidebar", Model)
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <!-- ══ 2. TUR PLANI ══════════════════════════════════════ -->
+                                    <div class="tab-pane fade" id="pills-tour-planing"
+                                         role="tabpanel" tabindex="0">
+                                        <div class="row">
+                                            <div class="col-lg-8">
+                                                <div class="planing-content-tour">
+                                                    <h3 class="title-plan">Tur Planı :</h3>
+                                                    @if (tourPlans.Any())
+                                                    {
+                                                        @foreach (var plan in tourPlans.OrderBy(x => x.DayNumber))
+                                                        {
+                                                            <div class="tour-planing-section flex">
+                                                                <div class="number-box flex-five">
+                                                                    @plan.DayNumber.ToString("D2")
+                                                                </div>
+                                                                <div class="content-box">
+                                                                    <h5 class="title">@plan.DayNumber. Gün: @plan.Title</h5>
+                                                                    <p class="des">@plan.Description</p>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="ts-empty">
+                                                            <i class="icon-destination-2-1"></i>
+                                                            <p>Bu tur için henüz gün planı eklenmemiş.</p>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-4">
+                                                @await Html.PartialAsync("_BookingSidebar", Model)
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <!-- ══ 3. LOKASYONLAR — PixarImageUrl ══════════════════════ -->
+                                    <div class="tab-pane fade" id="pills-location-share"
+                                         role="tabpanel" tabindex="0">
+                                        <div class="row">
+                                            <div class="col-lg-8">
+                                                <div class="localtion-content-tour">
+                                                    <h3 class="title-plan mb-30">Gezilecek Lokasyonlar</h3>
+
+                                                    @if (!string.IsNullOrEmpty(pixarImageUrl))
+                                                    {
+                                                        <div class="ts-pixar-box">
+                                                            <img src="@pixarImageUrl" alt="Lokasyon Görseli" />
+                                                            <span class="ts-pixar-label">
+                                                                <i class="icon-map-1 me-1"></i>@Model?.Title?.Tr
+                                                            </span>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="ts-empty">
+                                                            <i class="icon-map-1"></i>
+                                                            <p>Bu tur için henüz lokasyon görseli eklenmemiş.</p>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-4">
+                                                @await Html.PartialAsync("_BookingSidebar", Model)
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <!-- ══ 4. YORUMLAR ══════════════════════════════════════════ -->
+                                    <div class="tab-pane fade" id="pills-reviews"
+                                         role="tabpanel" tabindex="0">
+                                        <div class="row">
+                                            <div class="col-lg-8">
+                                                <div class="review-content-tour">
+
+                                                    @if (reviews.Any())
+                                                    {
+                                                        <div class="ts-avg-box mb-40">
+                                                            <div class="ts-avg-num">@avgScore.ToString("F1")</div>
+                                                            <div>
+                                                                <div class="start">
+                                                                    @for (int i = 1; i <= 5; i++)
+                                                                    {
+                                                                        <i class="icon-Star"></i>
+                                                                    }
+                                                                </div>
+                                                                <div class="ts-avg-meta">@reviews.Count yorum · 5 üzerinden</div>
+                                                            </div>
+                                                        </div>
+                                                    }
+
+                                                    <div class="client-review mb-60">
+                                                        <div class="flex-two mb-30 inner-header">
+                                                            <h4 class="title-review">Müşteri Yorumları</h4>
+                                                        </div>
+
+                                                        @if (reviews.Any())
+                                                        {
+                                                            <div class="client-review-list">
+                                                                @foreach (var review in reviews)
+                                                                {
+                                                                    <div class="client-review-item flex">
+                                                                        <div class="avata">
+                                                                            <div style="width:48px;height:48px;border-radius:50%;
+                                                                                    background:linear-gradient(135deg,#4f7ef8,#1a56db);
+                                                                                    color:#fff;display:flex;align-items:center;
+                                                                                    justify-content:center;font-size:17px;font-weight:700;">
+                                                                                @(review.NameSurname?.Length > 0
+                                                                                                                                                        ? review.NameSurname[0].ToString().ToUpper()
+                                                                                                                                                        : "?")
+                                                                    </div>
+                                                                </div>
+                                                                <div class="content">
+                                                                    <span class="name">@review.NameSurname</span>
+                                                                    <p class="des">@review.Detail</p>
+                                                                    <div class="start">
+                                                                        @for (int i = 1; i <= 5; i++)
+                                                                                {
+                                                                                    <i class="icon-Star" style="@(i > review.Score ? "opacity:.25;" : "")"></i>
+                                                                                }
+                                                                                <span>@review.Score.ToString("F1")</span>
+                                                                            </div>
+                                                                            <span class="date">@review.ReviewDate.ToString("dd MMM yyyy")</span>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="ts-empty">
+                                                                <i class="icon-favourite-1"></i>
+                                                                <p>Henüz yorum yapılmamış. İlk yorumu sen yaz!</p>
+                                                            </div>
+                                                        }
+                                                    </div>
+
+                                                    <!-- Yorum formu -->
+                                                    <div class="form-review bg-1">
+                                                        <h4 class="title-review mb-40">Yorum Yaz</h4>
+                                                        <div class="inner-review flex-one mb-30">
+                                                            <div class="inner-review-item">
+                                                                <span class="text-review">Puanınız *</span>
+                                                                <div class="start" id="starPicker">
+                                                                    @for (int s = 1; s <= 5; s++)
+                                                                    {
+                                                                        <i class="icon-Star" data-val="@s" style="cursor:pointer;opacity:.3;"></i>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <form id="reviewForm">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="TourId" value="@Model?.TourId" />
+                                                            <input type="hidden" name="Score" id="scoreInput" value="0" />
+                                                            <input type="hidden" name="Status" value="false" />
+                                                            <div class="row">
+                                                                <div class="col-md-6">
+                                                                    <fieldset class="relative input-wrap mb-30">
+                                                                        <i class="icon-user-1-1"></i>
+                                                                        <input type="text" name="NameSurname" placeholder="Ad Soyad *" required />
+                                                                    </fieldset>
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <fieldset class="relative input-wrap mb-30">
+                                                                        <i class="icon-time-left"></i>
+                                                                        <input type="text" readonly value="@DateTime.Now.ToString("dd.MM.yyyy")"
+                                                                               style="background:#f8f8f8;color:#999;" />
+                                                                    </fieldset>
+                                                                </div>
+                                                                <div class="col-lg-12">
+                                                                    <fieldset class="relative input-wrap mb-30">
+                                                                        <i class="icon-content"></i>
+                                                                        <textarea name="Detail" rows="6" placeholder="Yorumunuzu yazın…" required></textarea>
+                                                                    </fieldset>
+                                                                </div>
+                                                                <div class="col-lg-12">
+                                                                    <div id="reviewToast" class="ts-toast"></div>
+                                                                    <button type="submit" class="submit">Yorum Gönder</button>
+                                                                </div>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-4">
+                                                @await Html.PartialAsync("_BookingSidebar", Model)
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <!-- ══ 5. FOTOĞRAFLAR — ImageUrl[0..5] index ile ═══════════ -->
+                                    <div class="tab-pane fade" id="pills-shot-gallery"
+                                         role="tabpanel" tabindex="0">
+
+                                        <!-- Başlık tam genişlik üstte -->
+                                        <div class="row mb-20">
+                                            <div class="col-12">
+                                                <h3 class="title-plan">Tur Fotoğrafları</h3>
+                                            </div>
+                                        </div>
+
+                                        <!-- Fotoğraflar + Sidebar -->
+                                        <div class="row">
+                                            <div class="col-lg-8">
+                                                @if (galleryImages.Any())
+                                                {
+                                                    <div class="ts-gallery-grid">
+                                                        @for (int idx = 0; idx < galleryImages.Count; idx++)
+                                                        {
+                                                            <a href="@galleryImages[idx]"
+                                                               data-fancybox="tour-gallery"
+                                                               title="Fotoğraf @(idx + 1)">
+                                                                <img src="@galleryImages[idx]"
+                                                                     alt="Tur Fotoğrafı @(idx + 1)"
+                                                                     loading="@(idx < 2 ? "eager" : "lazy")" />
+                                                            </a>
+                                                        }
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="ts-empty">
+                                                        <i class="icon-image-gallery-1"></i>
+                                                        <p>Bu tur için henüz fotoğraf eklenmemiş.</p>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="col-lg-4">
+                                                @await Html.PartialAsync("_BookingSidebar", Model)
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+
+            @await Component.InvokeAsync("_TourFooterComponentPartial")
+
+        </div>
+    </div>
+
+    <a id="scroll-top" class="button-go"></a>
+
+    <script src="/vitour/app/js/jquery.min.js"></script>
+    <script src="/vitour/app/js/jquery.nice-select.min.js"></script>
+    <script src="/vitour/app/js/bootstrap.min.js"></script>
+    <script src="/vitour/app/js/swiper-bundle.min.js"></script>
+    <script src="/vitour/app/js/swiper.js"></script>
+    <script src="/vitour/app/js/plugin.js"></script>
+    <script src="/vitour/app/js/jquery.fancybox.js"></script>
+    <script src="/vitour/app/js/shortcodes.js"></script>
+    <script src="/vitour/app/js/main.js"></script>
+
+    <script>
+        (function () {
+            const stars      = document.querySelectorAll('#starPicker .icon-Star');
+            const scoreInput = document.getElementById('scoreInput');
+
+            function paint(upTo) {
+                stars.forEach((s, i) => s.style.opacity = i < upTo ? '1' : '0.3');
+            }
+            stars.forEach(star => {
+                star.addEventListener('mouseenter', () => paint(parseInt(star.dataset.val)));
+                star.addEventListener('click', () => {
+                    scoreInput.value = star.dataset.val;
+                    paint(parseInt(star.dataset.val));
+                });
+            });
+            document.getElementById('starPicker')
+                ?.addEventListener('mouseleave', () => paint(parseInt(scoreInput.value) || 0));
+        })();
+
+        document.getElementById('reviewForm')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const score = parseInt(document.getElementById('scoreInput').value);
+            if (!score || score < 1) { showRToast('Lütfen bir puan seçin.', false); return; }
+
+            const fd = new FormData(this);
+            fd.append('ReviewDate', new Date().toISOString());
+
+            try {
+                const r = await fetch('@Url.Action("AddReview", "Tour")', { method: 'POST', body: fd });
+                const d = await r.json();
+                showRToast(d.message || (d.success ? 'Yorumunuz alındı.' : 'Hata oluştu.'), d.success);
+                if (d.success) {
+                    this.reset();
+                    document.getElementById('scoreInput').value = 0;
+                    document.querySelectorAll('#starPicker .icon-Star')
+                        .forEach(s => s.style.opacity = '0.3');
+                }
+            } catch {
+                showRToast('Bağlantı hatası, tekrar deneyin.', false);
+            }
+        });
+
+        function showRToast(msg, ok) {
+            const t = document.getElementById('reviewToast');
+            t.textContent = msg;
+            t.className   = 'ts-toast ' + (ok ? 'ok' : 'err');
+            setTimeout(() => t.className = 'ts-toast', 5000);
+        }
+    </script>
+
+</body>
+</html>

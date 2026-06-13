@@ -1,0 +1,173 @@
+@using Project3VTour.Dtos.TourDtos
+@model List<ResultTourDto>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActivePage"] = "Dashboard";
+
+    int activeTours      = (int)(ViewBag.ActiveTourCount      ?? 0);
+    int totalReservations = (int)(ViewBag.TotalReservationCount ?? 0);
+    int totalEmpty       = (int)(ViewBag.TotalEmptyCapacity    ?? 0);
+    int totalReviews     = (int)(ViewBag.TotalReviewCount      ?? 0);
+    var recentTours      = ViewBag.RecentTours as List<ResultTourDto> ?? new List<ResultTourDto>();
+}
+
+<!-- Sayfa başlığı -->
+<div class="page-header mb-4">
+    <h1 class="page-title">Dashboard</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item active">Ana Sayfa</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- İstatistik Kartları -->
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-xl-3">
+        <div class="ht-card h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-label">Aktif Tur</div>
+                <div style="width:40px;height:40px;border-radius:10px;background:var(--accent-light);
+                            display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:20px;">
+                    <i class="ti ti-map"></i>
+                </div>
+            </div>
+            <div class="stat-value">@activeTours</div>
+            <div class="stat-sub" style="color:var(--muted);margin-top:4px;font-size:11px;">
+                Toplam @(Model?.Count ?? 0) turdan
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="ht-card h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-label">Toplam Rezervasyon</div>
+                <div style="width:40px;height:40px;border-radius:10px;background:#e8f9f1;
+                            display:flex;align-items:center;justify-content:center;color:var(--success);font-size:20px;">
+                    <i class="ti ti-calendar-check"></i>
+                </div>
+            </div>
+            <div class="stat-value" style="color:var(--success);">@totalReservations</div>
+            <div class="stat-sub" style="color:var(--muted);margin-top:4px;font-size:11px;">
+                Tüm turlardaki kişi sayısı
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="ht-card h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-label">Boş Kontenjan</div>
+                <div style="width:40px;height:40px;border-radius:10px;background:#fff5e5;
+                            display:flex;align-items:center;justify-content:center;color:var(--warning);font-size:20px;">
+                    <i class="ti ti-users"></i>
+                </div>
+            </div>
+            <div class="stat-value" style="color:var(--warning);">@totalEmpty</div>
+            <div class="stat-sub" style="color:var(--muted);margin-top:4px;font-size:11px;">
+                Kalan toplam kontenjan
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="ht-card h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="stat-label">Toplam Yorum</div>
+                <div style="width:40px;height:40px;border-radius:10px;background:#fdeaea;
+                            display:flex;align-items:center;justify-content:center;color:var(--danger);font-size:20px;">
+                    <i class="ti ti-message-circle"></i>
+                </div>
+            </div>
+            <div class="stat-value" style="color:var(--danger);">@totalReviews</div>
+            <div class="stat-sub" style="color:var(--muted);margin-top:4px;font-size:11px;">
+                Tüm turlardaki yorum
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Tur Listesi Tablosu -->
+<div class="ht-card">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="ht-card-title mb-0">Tüm Turlar</div>
+        <a href="/AdminTour/CreateTour" class="btn-ht-primary">
+            <i class="ti ti-plus"></i> Yeni Tur
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="ht-table">
+            <thead>
+                <tr>
+                    <th>Tur Adı</th>
+                    <th>Süre</th>
+                    <th>Kapasite</th>
+                    <th>Fiyat</th>
+                    <th>Kategori</th>
+                    <th>Durum</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var tour in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:10px;">
+                                    @if (!string.IsNullOrEmpty(tour.CoverImageUrl))
+                                    {
+                                        <img src="@tour.CoverImageUrl" alt=""
+                                             style="width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;" />
+                                    }
+                                    <span style="font-weight:500;">@tour.Title?.Tr</span>
+                                </div>
+                            </td>
+                            <td>@tour.DayCount Gün</td>
+                            <td>@tour.Capacity Kişi</td>
+                            <td style="font-weight:600;color:var(--accent);">₺@tour.Price.ToString("N0")</td>
+                            <td>
+                                <span class="ht-badge @(tour.Badge == 1 ? "badge-info" : "badge-success")">
+                                    @(tour.Badge == 1 ? "Yurt Dışı" : "Yurt İçi")
+                                </span>
+                            </td>
+                            <td>
+                                <span class="ht-badge @(tour.IsStatus ? "badge-success" : "badge-warning")">
+                                    @(tour.IsStatus ? "Aktif" : "Pasif")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="/AdminTour/TourDetail/@tour.TourId"
+                                       class="btn-ht-icon" title="Detay">
+                                        <i class="ti ti-eye"></i>
+                                    </a>
+                                    <a href="/AdminTour/DeleteTour/@tour.TourId"
+                                       class="btn-ht-icon danger" title="Sil"
+                                       onclick="return confirm('Bu turu silmek istediğinize emin misiniz?')">
+                                        <i class="ti ti-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" style="text-align:center;color:var(--muted);padding:30px;">
+                            Henüz tur eklenmemiş.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

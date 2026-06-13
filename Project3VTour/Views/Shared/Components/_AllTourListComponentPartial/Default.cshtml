@@ -1,0 +1,172 @@
+﻿@using Microsoft.AspNetCore.Localization
+@model Project3VTour.Dtos.TourDtos.PagedTourDto
+@{
+    var culture = Context.Features.Get<IRequestCultureFeature>()?.RequestCulture.UICulture.TwoLetterISOLanguageName ?? "tr";
+}
+@{
+    var badgeDictionary = new Dictionary<int, string>
+    {
+        { 1, L["Yurt Dışı"] },
+        { 2, L["Yurt İçi"] }
+    };
+}
+
+@{
+    var currentTourBadge = Context.Request.Query["tourBadge"].ToString();
+    if (string.IsNullOrEmpty(currentTourBadge))
+    {
+        currentTourBadge = "all";
+    }
+}
+
+<section class="archieve-tour">
+    <div class="tf-container">
+        <div class="listing-list-car-wrap listing-list-car-wrap-grid3">
+            <form action="/" class="tf-my-listing mb-37">
+                <div class="row align-center">
+                    <div class="col-sm-5">
+                        <p class="showing">@L["Gösteriliyor"] <span class="text-main">@(Model.CurrentPage * 6)</span> / @Model.TotalCount</p>
+                    </div>
+                    <div class="col-sm-7  flex-six group-bar-wrap">
+                        <div class="listing-all-wrap">
+                            <div class="flex-three">
+                                <div class="group-select-recently">
+                                    <div class="nice-select" tabindex="0">
+                                        <i class="icon-Vector6"></i>
+                                        <span class="current">@L["Filtrele"]</span>
+                                        <ul class="list">
+                                            <li data-value="all" class="option">@L["Tümü"]</li>
+                                            <li data-value="2" class="option">@L["Yurt İçi"]</li>
+                                            <li data-value="1" class="option">@L["Yurt Dışı"]</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="toolbar-list">
+                                    <div class="form-group">
+                                        <a class="btn-display-listing-grid">
+                                            <i class="icon-list"></i>
+                                        </a>
+                                    </div>
+                                    <div class="form-group">
+                                        <a class="btn-display-listing-list active">
+                                            <i class="icon-Group-1000001297"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <div class="listing-list-car-grid mb-60">
+                @foreach (var item in Model.ShowingTours)
+                {
+                    <div class="tour-listing box-sd">
+
+                        <!-- Kapak görseli tıklanınca TourSingle'a git -->
+                        <a href="/Tour/TourSingle/@item.TourId" class="tour-listing-image">
+                            <div class="badge-top flex-two">
+                                <span class="feature">
+                                    @(badgeDictionary.ContainsKey(item.Badge)
+                                                                    ? badgeDictionary[item.Badge]
+                                                                    : "Belirtilmedi")
+                            </span>
+                            <div class="badge-media flex-five"></div>
+                        </div>
+                        <img src="@item.CoverImageUrl" alt="Image Listing">
+                    </a>
+
+                        <div class="tour-listing-content">
+                            <h3 class="title-tour-list">
+                                <!-- Başlık tıklanınca da TourSingle'a git -->
+                                <a href="/Tour/TourSingle/@item.TourId">
+                                    @(culture == "en" ? item.Title.En : culture == "de" ? item.Title.De : item.Title.Tr)
+                                </a>
+                            </h3>
+                            <div class="review">
+                                <em><i>Yorum Detayları : </i></em>
+                                <a href="/Review/GetReviewByTourId/@item.TourId">
+                                    <span><u>(@item.ReviewCount @L["Değerlendirme"])</u></span>
+                                </a>
+                            </div>
+                            <div class="icon-box flex-three">
+                                <div class="icons flex-three">
+                                    <i class="icon-time-left"></i>
+                                    <span>@item.DayCount @L["Gün"]</span>
+                                </div>
+                                <div class="icons flex-three">
+                                    <span>@item.Capacity</span>
+                                </div>
+                            </div>
+                            <div class="flex-two">
+                                <div class="price-box flex-three">
+                                    <p>@L["Fiyat"] <span class="price-sale">@item.Price ₺</span></p>
+                                    <span class="price"><del>@(item.Price + item.Price * 20 / 100) ₺</del></span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                                }
+            </div>
+
+            <ul class="tf-pagination flex-five mt-20">
+
+                @if (Model.CurrentPage > 1)
+                {
+                    <li>
+                        <a class="pages-link"
+                           href="/Tour/TourList?page=@(Model.CurrentPage - 1)&tourBadge=@currentTourBadge">
+                            <i class="icon-29"></i>
+                        </a>
+                    </li>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="@(i == Model.CurrentPage ? "pages-item active" : "")">
+                        <a class="pages-link"
+                           href="/Tour/TourList?page=@i&tourBadge=@currentTourBadge">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <li>
+                        <a class="pages-link"
+                           href="/Tour/TourList?page=@(Model.CurrentPage + 1)&tourBadge=@currentTourBadge">
+                            <i class="icon--1"></i>
+                        </a>
+                    </li>
+                }
+
+            </ul>
+        </div>
+    </div>
+</section>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        $(document).on('click', '.nice-select .option', function () {
+            var selectedValue = $(this).attr('data-value');
+            if (selectedValue) {
+                window.location.href = '/Tour/TourList?page=1&tourBadge=' + selectedValue;
+            }
+        });
+
+        var urlParams = new URLSearchParams(window.location.search);
+        var currentType = urlParams.get('tourBadge') || 'all';
+
+        $('.nice-select .option').removeClass('selected focus');
+
+        var activeOption = $('.nice-select .option[data-value="' + currentType + '"]');
+        activeOption.addClass('selected focus');
+
+        $('.nice-select .current').text(activeOption.text());
+    });
+</script>

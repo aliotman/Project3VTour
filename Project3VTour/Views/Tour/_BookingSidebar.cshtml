@@ -1,0 +1,247 @@
+@model Project3VTour.Dtos.TourDtos.GetTourByIdDto
+
+
+@{
+    int remaining = (Model?.Capacity ?? 0) - (Model?.CurrentReservationCount ?? 0);
+    if (remaining < 0) remaining = 0;
+
+    double fillPct = Model?.Capacity > 0
+        ? Math.Min(100, (double)(Model.CurrentReservationCount) / Model.Capacity * 100)
+        : 0;
+    string barClass = fillPct >= 90 ? "danger" : fillPct >= 70 ? "warn" : "";
+}
+
+<div class="side-bar-right">
+
+    <!-- ══ Rezervasyon Formu ════════════════════════════════════ -->
+    <div class="sidebar-widget">
+        <h6 class="block-heading">Bu Turu Rezerve Et</h6>
+
+        <!-- Fiyat banner -->
+        <div style="display:flex;justify-content:space-between;align-items:center;
+                    background:#f4f7ff;border:1px solid #dde6f7;border-radius:8px;
+                    padding:10px 14px;margin-bottom:18px;">
+            <span style="font-size:12px;color:#888;">Kişi Başı</span>
+            <span style="font-size:20px;font-weight:700;color:var(--color-main,#3e9e2f);">
+                ₺@Model?.Price.ToString("N0")
+            </span>
+        </div>
+
+        <!-- Kontenjan çubuğu -->
+        <div class="ts-cap-wrap">
+            <div class="ts-cap-label">
+                <span>Kontenjan</span>
+                @if (remaining == 0)
+                {
+                    <span style="color:#ef4444;font-weight:600;">Doldu!</span>
+                }
+                else
+                {
+                    <span>@remaining / @Model?.Capacity kişi kaldı</span>
+                }
+            </div>
+            <div class="ts-cap-track">
+                <div class="ts-cap-fill @barClass"
+                     style="width:@fillPct.ToString("F0")%"></div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="reservToast" class="ts-toast"></div>
+
+        @if (remaining > 0)
+        {
+            <form id="reservForm">
+                @Html.AntiForgeryToken()
+
+                <!-- TourId hidden -->
+                <input type="hidden" name="TourId" value="@Model?.TourId" />
+
+                <!-- Tarih -->
+                <div class="input-wrap mb-20">
+                    <input type="date" name="ReservationDate"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           required />
+                </div>
+
+                <!-- Ad Soyad -->
+                <div class="input-wrap mb-20">
+                    <input type="text" name="NameSurname"
+                           placeholder="Ad Soyad *" required />
+                </div>
+
+                <!-- E-posta -->
+                <div class="input-wrap mb-20">
+                    <input type="email" name="Email"
+                           placeholder="E-posta *" required />
+                </div>
+
+                <!-- Telefon -->
+                <div class="input-wrap mb-20">
+                    <input type="tel" name="Phone"
+                           placeholder="Telefon *" required />
+                </div>
+
+                <!-- Kişi sayısı -->
+                <div class="input-wrap-sellect mb-20">
+                    <span class="label">
+                        Kişi Sayısı
+                        <small style="color:#aaa;font-size:11px;">(Maks. @remaining)</small>
+                    </span>
+                    <div style="display:flex; align-items:center; gap:6px; margin-top:8px; width:100%;">
+                        <button type="button" onclick="changeQty(-1)"
+                                style="flex-shrink:0; width:36px; height:36px;
+                                       border:1px solid #e0e0e0; border-radius:7px;
+                                       background:#f5f5f5; font-size:18px; cursor:pointer;
+                                       display:flex; align-items:center; justify-content:center;">−</button>
+                        <input type="number" name="PersonCount" id="personCount"
+                               value="1" min="1" max="@remaining" readonly
+                               style="flex:1; text-align:center; min-width:0;
+                                      border:1px solid #e0e0e0; border-radius:7px;
+                                      padding:8px 4px; font-size:14px;" />
+                        <button type="button" onclick="changeQty(1)"
+                                style="flex-shrink:0; width:36px; height:36px;
+                                       border:1px solid #e0e0e0; border-radius:7px;
+                                       background:#f5f5f5; font-size:18px; cursor:pointer;
+                                       display:flex; align-items:center; justify-content:center;">+</button>
+                    </div>
+                </div>
+
+                <!-- Not -->
+                <div class="input-wrap mb-20">
+                    <textarea name="Description" rows="3"
+                              placeholder="Notlarınız… (opsiyonel)"
+                              style="width:100%;"></textarea>
+                </div>
+
+                <!-- Toplam -->
+                <div class="flex-two mb-30"
+                     style="background:#fffbeb;border:1px solid #fde68a;
+                            border-radius:8px;padding:10px 14px;">
+                    <span class="label">Toplam Tutar:</span>
+                    <span class="total text-main" id="totalPrice">
+                        ₺@Model?.Price.ToString("N0")
+                    </span>
+                </div>
+
+                <button type="submit">Rezervasyonu Tamamla</button>
+            </form>
+        }
+        else
+        {
+            <div style="text-align:center;padding:24px 0;
+                        color:#ef4444;font-weight:600;">
+                <i class="icon-time-left"
+                   style="font-size:30px;display:block;margin-bottom:10px;"></i>
+                Bu tur için kontenjan tamamen dolmuştur.
+            </div>
+        }
+    </div>
+
+    <!-- ══ Güven Bildirimi ══════════════════════════════════════ -->
+    <div class="sidebar-widget">
+        <h6 class="block-heading">Güvenle Rezerve Edin</h6>
+        <ul class="category-confidence">
+            <li class="flex-three">
+                <i class="icon-customer-service-1"></i>
+                <span>7/24 Müşteri Desteği</span>
+            </li>
+            <li class="flex-three">
+                <i class="icon-Vector-6"></i>
+                <span>Özenle Seçilmiş Turlar</span>
+            </li>
+            <li class="flex-three">
+                <i class="icon-insurance-1"></i>
+                <span>Güvenli Rezervasyon</span>
+            </li>
+            <li class="flex-three">
+                <i class="icon-price-tag-1-1"></i>
+                <span>En İyi Fiyat Garantisi</span>
+            </li>
+        </ul>
+    </div>
+
+</div><!-- /side-bar-right -->
+
+<style>
+    .ts-cap-wrap { margin-bottom: 18px; }
+    .ts-cap-label {
+        display:flex; justify-content:space-between;
+        font-size:12px; color:#666; margin-bottom:5px;
+    }
+    .ts-cap-track {
+        height:7px; background:#f0f0f0;
+        border-radius:4px; overflow:hidden;
+    }
+    .ts-cap-fill {
+        height:100%; border-radius:4px;
+        background:var(--color-main,#3e9e2f); transition:width .4s;
+    }
+    .ts-cap-fill.warn   { background:#f59e0b; }
+    .ts-cap-fill.danger { background:#ef4444; }
+
+    .ts-toast {
+        display:none; padding:11px 14px; border-radius:8px;
+        font-size:13px; font-weight:500; margin-bottom:14px;
+    }
+    .ts-toast.ok  { display:block; background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+    .ts-toast.err { display:block; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+
+    .ts-qty-row { display:flex; align-items:center; gap:8px; margin-top:8px; }
+    .ts-qty-btn {
+        width:34px; height:34px; flex-shrink:0;
+        border:1px solid #e0e0e0; border-radius:7px;
+        background:#f5f5f5; font-size:16px; cursor:pointer;
+    }
+    .ts-qty-btn:hover {
+        background:var(--color-main,#3e9e2f);
+        color:#fff; border-color:var(--color-main,#3e9e2f);
+    }
+    .ts-qty-input {
+        width:60px; text-align:center; flex-shrink:0;
+        border:1px solid #e0e0e0; border-radius:7px; padding:6px 4px;
+    }
+</style>
+
+<script>
+    const _unitPrice   = @(Model?.Price ?? 0);
+    const _maxRemain   = @remaining;
+
+    function changeQty(delta) {
+        const inp = document.getElementById('personCount');
+        if (!inp) return;
+        let val = parseInt(inp.value) + delta;
+        if (val < 1) val = 1;
+        if (val > _maxRemain) val = _maxRemain;
+        inp.value = val;
+        document.getElementById('totalPrice').textContent =
+            '₺' + (_unitPrice * val).toLocaleString('tr-TR');
+    }
+
+    document.getElementById('reservForm')?.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const toast = document.getElementById('reservToast');
+        toast.className = 'ts-toast';
+
+        const fd = new FormData(this);
+
+        try {
+            const r = await fetch('@Url.Action("MakeReservation","Tour")',
+                { method:'POST', body:fd });
+            const d = await r.json();
+            toast.textContent = d.message;
+            toast.className   = 'ts-toast ' + (d.success ? 'ok' : 'err');
+            if (d.success) {
+                this.reset();
+                document.getElementById('personCount').value = 1;
+                document.getElementById('totalPrice').textContent =
+                    '₺' + _unitPrice.toLocaleString('tr-TR');
+            }
+        } catch {
+            toast.textContent = 'Bağlantı hatası, tekrar deneyin.';
+            toast.className   = 'ts-toast err';
+        }
+
+        setTimeout(() => toast.className = 'ts-toast', 6000);
+    });
+</script>

@@ -1,0 +1,344 @@
+@using Project3VTour.Dtos.TourDtos
+@using Project3VTour.Dtos.TourImageDtos
+@using Project3VTour.Dtos.TourPlanDtos
+@using Project3VTour.Dtos.ReservationDtos
+@model GetTourByIdDto
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = Model?.Title?.Tr ?? "Tur Detayı";
+    ViewData["ActivePage"] = "Tours";
+
+    var plans = ViewBag.TourPlans as List<GetTourPlanDto> ?? new List<GetTourPlanDto>();
+    var images = ViewBag.TourImages as ResultTourImageDto;
+    var reservations = ViewBag.Reservations as List<ResultReservationDto> ?? new List<ResultReservationDto>();
+}
+
+<div class="page-header mb-4">
+    <h1 class="page-title">@Model?.Title?.Tr</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/AdminTour/Dashboard" style="color:var(--accent)">Ana Sayfa</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="/AdminTour/TourList" style="color:var(--accent)">Turlar</a>
+            </li>
+            <li class="breadcrumb-item active">Detay</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Adım göstergesi — sadece yeni tur eklenince-->
+@if (ViewBag.IsNewTour == true)
+{
+    <div class="ht-card mb-4" style="padding:16px 20px;">
+        <div class="d-flex align-items-center gap-0">
+            <div class="d-flex align-items-center gap-2">
+                <div style="width:32px;height:32px;border-radius:50%;
+                                background:#e8f9f1;color:var(--success);
+                                display:flex;align-items:center;justify-content:center;
+                                font-size:13px;font-weight:700;flex-shrink:0;">
+                    <i class="ti ti-check"></i>
+                </div>
+                <div>
+                    <div style="font-size:12px;font-weight:600;color:var(--success);">Temel Bilgiler</div>
+                    <div style="font-size:10.5px;color:var(--muted);">Tamamlandı</div>
+                </div>
+            </div>
+            <div style="flex:1;height:2px;background:var(--accent);margin:0 16px;"></div>
+            <div class="d-flex align-items-center gap-2">
+                <div style="width:32px;height:32px;border-radius:50%;
+                                background:var(--accent);color:#fff;
+                                display:flex;align-items:center;justify-content:center;
+                                font-size:13px;font-weight:700;flex-shrink:0;">
+                    2
+                </div>
+                <div>
+                    <div style="font-size:12px;font-weight:600;color:var(--accent);">Plan & Görseller</div>
+                    <div style="font-size:10.5px;color:var(--muted);">Gün planı, fotoğraflar</div>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:14px;padding:10px 14px;background:#eef2ff;
+                        border-radius:8px;border-left:3px solid var(--accent);
+                        font-size:12.5px;color:var(--navy);">
+            <i class="ti ti-info-circle me-2"></i>
+            <strong>Adım 2/2:</strong> Turun gün planlarını ve fotoğraflarını ekleyin.
+        </div>
+    </div>
+}
+
+<!-- Tur Özet Kartı -->
+<div class="ht-card mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-auto">
+            @if (!string.IsNullOrEmpty(Model?.CoverImageUrl))
+            {
+                <img src="@Model.CoverImageUrl" alt=""
+                     style="width:80px;height:80px;border-radius:12px;object-fit:cover;" />
+            }
+        </div>
+        <div class="col">
+            <div style="font-size:18px;font-weight:600;color:var(--navy);">@Model?.Title?.Tr</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">@Model?.Description</div>
+            <div class="d-flex gap-3 mt-2 flex-wrap" style="font-size:12px;">
+                <span><i class="ti ti-calendar me-1"></i>@Model?.DayCount Gün</span>
+                <span><i class="ti ti-users me-1"></i>@Model?.Capacity Kişi</span>
+                <span style="color:var(--accent);font-weight:600;">
+                    ₺@Model?.Price.ToString("N0")
+                </span>
+                <span class="ht-badge @(Model?.IsStatus == true ? "badge-success" : "badge-warning")">
+                    @(Model?.IsStatus == true ? "Aktif" : "Pasif")
+                </span>
+            </div>
+        </div>
+        <div class="col-auto">
+            <a href="/AdminTour/UpdateTour/@Model?.TourId" class="btn-ht-outline">
+                <i class="ti ti-edit"></i> Düzenle
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!--Sol: TourPlan -->
+    <div class="col-lg-6">
+        <div class="ht-card h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="ht-card-title mb-0">
+                    <i class="ti ti-list-check me-2"></i>Gün Planları
+                </div>
+                <span style="font-size:12px;color:var(--muted);">@plans.Count plan</span>
+            </div>
+
+            <!-- Plan Listesi -->
+            @if (plans.Any())
+            {
+                <div class="d-flex flex-column gap-2 mb-4">
+                    @foreach (var plan in plans.OrderBy(p => p.DayNumber))
+                    {
+                        <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;
+                                            background:var(--page);border-radius:10px;border:1px solid var(--border);">
+                            <!-- Gün numarası -->
+                            <div style="width:32px;height:32px;border-radius:8px;background:var(--accent);
+                                                color:#fff;display:flex;align-items:center;justify-content:center;
+                                                font-size:12px;font-weight:700;flex-shrink:0;">
+                                @plan.DayNumber.ToString("D2")
+                            </div>
+                            <!-- İçerik -->
+                            <div style="flex:1;min-width:0;">
+                                <div style="font-size:13px;font-weight:600;color:var(--navy);">
+                                    @plan.Title
+                                </div>
+                                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;
+                                                    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                    @plan.Description
+                                </div>
+                            </div>
+                            <!-- Aksiyonlar -->
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                <a href="/AdminTourPlan/UpdateTourPlan?id=@plan.TourPlanId&tourId=@Model?.TourId"
+                                   class="btn-ht-icon" title="Düzenle">
+                                    <i class="ti ti-edit"></i>
+                                </a>
+                                <a href="/AdminTour/DeleteTourPlan?planId=@plan.TourPlanId&tourId=@Model?.TourId"
+                                   class="btn-ht-icon danger" title="Sil"
+                                   onclick="return confirm('Bu planı silmek istediğinize emin misiniz?')">
+                                    <i class="ti ti-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div style="text-align:center;color:var(--muted);padding:20px 0;font-size:13px;">
+                    Henüz gün planı eklenmemiş.
+                </div>
+            }
+
+            <!-- Plan Ekle Formu -->
+            <div style="border-top:1px solid var(--border);padding-top:16px;">
+                <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:10px;">
+                    <i class="ti ti-plus me-1"></i>Yeni Gün Planı Ekle
+                </div>
+                <form asp-action="CreateTourPlan" asp-controller="AdminTour" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="TourId" value="@Model?.TourId" />
+                    <div class="row g-2">
+                        <div class="col-3">
+                            <label class="form-label-sm">Gün No</label>
+                            <input type="number" name="DayNumber" min="1"
+                                   max="@Model?.DayCount" class="form-control-ht"
+                                   placeholder="1" required />
+                        </div>
+                        <div class="col-9">
+                            <label class="form-label-sm">Başlık</label>
+                            <input type="text" name="Title" class="form-control-ht"
+                                   placeholder="Gün başlığı…" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label-sm">Açıklama</label>
+                            <textarea name="Description" class="form-control-ht"
+                                      rows="3"
+                                      placeholder="Bu günde yapılacaklar…"
+                                      required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn-ht-primary">
+                                <i class="ti ti-device-floppy"></i> Planı Kaydet
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sağ: TourImage -->
+    <div class="col-lg-6">
+        <div class="ht-card h-100">
+            <div class="ht-card-title mb-3">
+                <i class="ti ti-photo me-2"></i>Tur Görselleri
+            </div>
+
+            @if (images != null && images.ImageUrl != null && images.ImageUrl.Any())
+            {
+                <div style="margin-bottom:16px;">
+                    <div style="font-size:11px;font-weight:600;color:var(--muted);
+                                    text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">
+                        Galeri Fotoğrafları
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+                        @for (int i = 0; i < images.ImageUrl.Count; i++)
+                        {
+                            <div style="position:relative;border-radius:8px;overflow:hidden;aspect-ratio:4/3;">
+                                <img src="@images.ImageUrl[i]" alt="Görsel @(i + 1)"
+                                     style="width:100%;height:100%;object-fit:cover;" />
+                                <div style="position:absolute;top:4px;right:4px;
+                                                    background:rgba(0,0,0,.5);color:#fff;
+                                                    font-size:10px;padding:2px 6px;border-radius:4px;">
+                                    @(i + 1)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(images.PixarImageUrl))
+                {   
+                    <div style="margin-bottom:16px;">
+                        <div style="font-size:11px;font-weight:600;color:var(--muted);
+                                            text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">
+                            Lokasyon Görseli - (Pixar)
+                        </div>
+                        <div style="border-radius:8px;overflow:hidden;height:100px;">
+                            <img src="@images.PixarImageUrl" alt="Lokasyon"
+                                 style="width:100%;height:100%;object-fit:cover;" />
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div style="text-align:center;color:var(--muted);padding:20px 0;font-size:13px;">
+                    Henüz görsel eklenmemiş.
+                </div>
+            }
+
+            <div style="border-top:1px solid var(--border);padding-top:16px;">
+                <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:10px;">
+                    <i class="ti ti-photo-plus me-1"></i>Görsel Ekle / Güncelle
+                </div>
+                <form asp-action="SaveTourImage" asp-controller="AdminTour" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="TourId" value="@Model?.TourId" />
+                    <div style="margin-bottom:10px;">
+                        <label class="form-label-sm">
+                            Galeri Fotoğrafları (6 URL — her satıra bir tane)
+                        </label>
+                        <textarea name="ImageUrlText" class="form-control-ht" rows="6"
+                                  placeholder="https://example.com/foto1.jpg&#10;https://example.com/foto2.jpg">@(images?.ImageUrl != null ? string.Join("\n", images.ImageUrl) : "")</textarea>
+                        <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">
+                            Her satıra 1 URL yazın. Maksimum 6 fotoğraf.
+                        </div>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <label class="form-label-sm">Lokasyon Görseli URL</label>
+                        <input type="text" name="PixarImageUrl" class="form-control-ht"
+                               placeholder="https://example.com/lokasyon.jpg"
+                               value="@(images?.PixarImageUrl ?? "")" />
+                    </div>
+                    <button type="submit" class="btn-ht-primary">
+                        <i class="ti ti-device-floppy"></i> Görselleri Kaydet
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!--Rezervasyonlar -->
+<div class="ht-card mt-4">
+    <div class="ht-card-title mb-3">
+        <i class="ti ti-calendar-check me-2"></i>Bu Tura Yapılan Rezervasyonlar
+        <span style="font-size:12px;color:var(--muted);font-weight:400;margin-left:8px;">
+            (@reservations.Count rezervasyon)
+        </span>
+    </div>
+    <div class="table-responsive">
+        <table class="ht-table">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Telefon</th>
+                    <th>Kişi</th>
+                    <th>Tarih</th>
+                    <th>Not</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (reservations.Any())
+                {
+                    @foreach (var r in reservations)
+                    {
+                        <tr>
+                            <td style="font-weight:500;">@r.NameSurname</td>
+                            <td style="color:var(--muted);">@r.Email</td>
+                            <td style="color:var(--muted);">@r.Phone</td>
+                            <td><span class="ht-badge badge-info">@r.PersonCount Kişi</span></td>
+                            <td style="color:var(--muted);">
+                                @r.ReservationDate.ToString("dd.MM.yyyy")
+                            </td>
+                            <td style="color:var(--muted);font-size:12px;">
+                                @(string.IsNullOrEmpty(r.Description) ? "—" : r.Description)
+                            </td>
+                            <td>
+                                <a href="/AdminReservation/DeleteReservation/@r.ReservationId"
+                                   class="btn-ht-icon danger"
+                                   onclick="return confirm('Bu rezervasyonu silmek istediğinize emin misiniz?')"
+                                   title="Sil">
+                                    <i class="ti ti-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" style="text-align:center;color:var(--muted);padding:30px;">
+                            Bu tura henüz rezervasyon yapılmamış.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

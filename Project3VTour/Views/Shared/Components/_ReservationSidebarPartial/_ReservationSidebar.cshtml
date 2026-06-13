@@ -1,0 +1,267 @@
+@using Project3VTour.Dtos.TourDtos
+@model GetTourByIdDto
+
+@*
+    Partial View: _ReservationSidebar
+    Kullanım: @await Html.PartialAsync("_ReservationSidebar", Model)
+    
+    Reservation entity alanları:
+    - TourId         → Model.TourId
+    - NameSurname    → input
+    - Email          → input
+    - Phone          → input
+    - PersonCount    → input (1 ~ Capacity)
+    - ReservationDate → input[date]
+    - Description    → textarea (opsiyonel not)
+*@
+
+<div class="side-bar-right">
+
+    <!-- ── Rezervasyon Formu ────────────────────────── -->
+    <div class="sidebar-widget">
+        <h6 class="block-heading">Bu Turu Rezerve Et</h6>
+
+        <!-- Fiyat Özeti -->
+        <div class="ts-price-summary">
+            <span class="ts-price-label">Kişi Başı Fiyat</span>
+            <span class="ts-price-value">₺@Model?.Price.ToString("N0")</span>
+        </div>
+
+        <form asp-action="Create" asp-controller="Reservations" method="post" id="reservationForm">
+            @Html.AntiForgeryToken()
+
+            <!-- TourId hidden -->
+            <input type="hidden" name="TourId" value="@Model?.TourId" />
+
+            <!-- Ad Soyad -->
+            <div class="input-wrap mb-20">
+                <div style="position:relative;">
+                    <i class="bi bi-person ts-input-icon"></i>
+                    <input type="text" name="NameSurname"
+                           placeholder="Ad Soyad *"
+                           class="ts-form-input"
+                           required />
+                </div>
+            </div>
+
+            <!-- E-posta -->
+            <div class="input-wrap mb-20">
+                <div style="position:relative;">
+                    <i class="bi bi-envelope ts-input-icon"></i>
+                    <input type="email" name="Email"
+                           placeholder="E-posta Adresi *"
+                           class="ts-form-input"
+                           required />
+                </div>
+            </div>
+
+            <!-- Telefon -->
+            <div class="input-wrap mb-20">
+                <div style="position:relative;">
+                    <i class="bi bi-telephone ts-input-icon"></i>
+                    <input type="tel" name="Phone"
+                           placeholder="Telefon Numarası *"
+                           class="ts-form-input"
+                           required />
+                </div>
+            </div>
+
+            <!-- Rezervasyon Tarihi -->
+            <div class="input-wrap mb-20">
+                <label class="ts-form-label">Tercih Edilen Tarih</label>
+                <input type="date" name="ReservationDate"
+                       class="ts-form-input"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                       required />
+            </div>
+
+            <!-- Kişi Sayısı -->
+            <div class="input-wrap mb-20">
+                <label class="ts-form-label">
+                    Kişi Sayısı
+                    @if (Model?.Capacity > 0)
+                    {
+                        <span style="font-size:11px; color:#999;">(Maks. @Model.Capacity)</span>
+                    }
+                </label>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="ts-qty-btn" onclick="changeQty(-1)">−</button>
+                    <input type="number" name="PersonCount" id="personCount"
+                           class="ts-form-input ts-qty-input"
+                           value="1" min="1"
+                           max="@(Model?.Capacity > 0 ? Model.Capacity.ToString() : "99")"
+                           readonly />
+                    <button type="button" class="ts-qty-btn" onclick="changeQty(1)">+</button>
+                </div>
+            </div>
+
+            <!-- Toplam Hesaplama -->
+            <div class="flex-two mb-25 ts-total-row">
+                <span class="label">Toplam Tutar:</span>
+                <span class="total text-main" id="totalPrice">
+                    ₺@Model?.Price.ToString("N0")
+                </span>
+            </div>
+
+            <!-- Not (opsiyonel) -->
+            <div class="input-wrap mb-25">
+                <textarea name="Description" rows="3"
+                          class="ts-form-input"
+                          placeholder="Eklemek istediğiniz notlar…"></textarea>
+            </div>
+
+            <button type="submit" style="width:100%;">
+                Rezervasyonu Tamamla
+            </button>
+        </form>
+    </div>
+
+    <!-- ── Güven Bildirimi ──────────────────────────── -->
+    <div class="sidebar-widget">
+        <h6 class="block-heading">Güvenle Rezerve Edin</h6>
+        <ul class="category-confidence">
+            <li class="flex-three">
+                <i class="bi bi-headset"></i>
+                <span>7/24 Müşteri Desteği</span>
+            </li>
+            <li class="flex-three">
+                <i class="bi bi-shield-check"></i>
+                <span>Güvenli Ödeme</span>
+            </li>
+            <li class="flex-three">
+                <i class="bi bi-award"></i>
+                <span>Özenle Seçilmiş Turlar</span>
+            </li>
+            <li class="flex-three">
+                <i class="bi bi-tag"></i>
+                <span>En İyi Fiyat Garantisi</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- ── Tur Özet Bilgi Kartı ─────────────────────── -->
+    <div class="sidebar-widget ts-tour-info-card">
+        <h6 class="block-heading">Tur Bilgileri</h6>
+        <ul class="ts-info-list">
+            <li>
+                <i class="bi bi-calendar3"></i>
+                <span>Süre</span>
+                <strong>@Model?.DayCount Gün</strong>
+            </li>
+            <li>
+                <i class="bi bi-people-fill"></i>
+                <span>Kapasite</span>
+                <strong>@Model?.Capacity Kişi</strong>
+            </li>
+            <li>
+                <i class="bi bi-currency-dollar"></i>
+                <span>Fiyat</span>
+                <strong style="color:var(--color-main, #3e9e2f);">₺@Model?.Price.ToString("N0")</strong>
+            </li>
+        </ul>
+    </div>
+</div>
+
+
+<style>
+/* ── Sidebar form stilleri ── */
+.ts-price-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8faff;
+    border: 1px solid #e4e9f5;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+}
+.ts-price-label { font-size: 12px; color: #888; }
+.ts-price-value { font-size: 20px; font-weight: 700; color: var(--color-main, #3e9e2f); }
+
+.ts-form-label {
+    font-size: 12px;
+    color: #666;
+    display: block;
+    margin-bottom: 5px;
+}
+.ts-input-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+    font-size: 15px;
+    pointer-events: none;
+}
+.ts-form-input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .15s;
+}
+.ts-form-input:focus { border-color: var(--color-main, #3e9e2f); }
+textarea.ts-form-input { padding-left: 12px; resize: none; }
+
+.ts-qty-btn {
+    width: 34px; height: 34px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #f5f5f5;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .15s;
+}
+.ts-qty-btn:hover { background: var(--color-main, #3e9e2f); color: #fff; border-color: var(--color-main, #3e9e2f); }
+.ts-qty-input {
+    text-align: center !important;
+    padding-left: 12px !important;
+    width: 60px !important;
+    flex-shrink: 0;
+}
+
+.ts-total-row {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+
+.ts-info-list {
+    list-style: none;
+    padding: 0; margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.ts-info-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 10px;
+}
+.ts-info-list li:last-child { border-bottom: none; padding-bottom: 0; }
+.ts-info-list li i { color: var(--color-main, #3e9e2f); font-size: 16px; }
+.ts-info-list li span { color: #888; flex: 1; }
+.ts-info-list li strong { font-weight: 600; }
+</style>
+
+<script>
+const unitPrice = @(Model?.Price ?? 0);
+const maxCapacity = @(Model?.Capacity > 0 ? Model.Capacity : 99);
+
+function changeQty(delta) {
+    const inp = document.getElementById('personCount');
+    let val = parseInt(inp.value) + delta;
+    if (val < 1) val = 1;
+    if (val > maxCapacity) val = maxCapacity;
+    inp.value = val;
+    document.getElementById('totalPrice').textContent =
+        '₺' + (unitPrice * val).toLocaleString('tr-TR');
+}
+</script>

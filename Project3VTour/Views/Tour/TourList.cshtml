@@ -1,0 +1,120 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="tr-TR" lang="tr-TR">
+
+@await Component.InvokeAsync("_TourHeadComponentPartial")
+
+
+<body class="body header-fixed ">
+
+    <div style="position: fixed; top: 16px; right: 24px; z-index: 9999;">
+        <div class="lang-switcher" id="langBtn">
+            <button class="lang-trigger" onclick="toggleLang(event)">
+                <i class="ti ti-world"></i>
+                <span id="activeLang">
+                    @System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName.ToUpper()
+                </span>
+                <i class="ti ti-chevron-down" id="langChevron"></i>
+            </button>
+            <div class="lang-dropdown" id="langDropdown">
+                <a asp-controller="Tour" asp-action="SetLanguage"
+                   asp-route-culture="tr"
+                   asp-route-returnUrl="@Context.Request.Path"
+                   class="lang-option @(System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "active" : "")">
+                    <span>🇹🇷</span> Türkçe
+                    @if (System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName == "tr")
+                    {
+                        <i class="ti ti-check"></i>
+                    }
+                </a>
+                <div class="lang-sep"></div>
+                <a asp-controller="Tour" asp-action="SetLanguage"
+                   asp-route-culture="en"
+                   asp-route-returnUrl="@Context.Request.Path"
+                   class="lang-option @(System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "active" : "")">
+                    <span>🇬🇧</span> English
+                    @if (System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName == "en")
+                    {
+                        <i class="ti ti-check"></i>
+                    }
+                </a>
+                <div class="lang-sep"></div>
+                <a asp-controller="Tour" asp-action="SetLanguage"
+                   asp-route-culture="de"
+                   asp-route-returnUrl="@Context.Request.Path"
+                   class="lang-option @(System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "active" : "")">
+                    <span>🇩🇪</span> Deutsch
+                    @if (System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName == "de")
+                    {
+                        <i class="ti ti-check"></i>
+                    }
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="preload preload-container">
+        <svg class="pl" width="240" height="240" viewBox="0 0 240 240">
+            <circle class="pl__ring pl__ring--a" cx="120" cy="120" r="105" fill="none" stroke="#000" stroke-width="20"
+                    stroke-dasharray="0 660" stroke-dashoffset="-330" stroke-linecap="round"></circle>
+            <circle class="pl__ring pl__ring--b" cx="120" cy="120" r="35" fill="none" stroke="#000" stroke-width="20"
+                    stroke-dasharray="0 220" stroke-dashoffset="-110" stroke-linecap="round"></circle>
+            <circle class="pl__ring pl__ring--c" cx="85" cy="120" r="70" fill="none" stroke="#000" stroke-width="20"
+                    stroke-dasharray="0 440" stroke-linecap="round"></circle>
+            <circle class="pl__ring pl__ring--d" cx="155" cy="120" r="70" fill="none" stroke="#000" stroke-width="20"
+                    stroke-dasharray="0 440" stroke-linecap="round"></circle>
+        </svg>
+    </div>
+
+    <!-- /preload -->
+
+    <div id="wrapper">
+        <div id="pagee" class="clearfix">
+            <main id="main">
+                @await Component.InvokeAsync("_TourBreadCumdComponentPartial")
+
+                @await Component.InvokeAsync("_AllTourListComponentPartial")
+
+
+                <!-- Widget archieve tour -->
+            </main>
+
+            @await Component.InvokeAsync("_TourFooterComponentPartial")
+
+            <!-- Bottom -->
+        </div>
+        <!-- /#page -->
+    </div>
+
+    <!-- Modal Popup Bid -->
+
+    <a id="scroll-top" class="button-go"></a>
+
+    <!-- Javascript -->
+    <script src="/vitour/app/js/jquery.min.js"></script>
+    <script src="/vitour/app/js/jquery.nice-select.min.js"></script>
+    <script src="/vitour/app/js/bootstrap.min.js"></script>
+    <script src="/vitour/app/js/swiper-bundle.min.js"></script>
+    <script src="/vitour/app/js/swiper.js"></script>
+    <script src="/vitour/app/js/plugin.js"></script>
+    <script src="/vitour/app/js/jquery.fancybox.js"></script>
+    <script src="/vitour/app/js/price-ranger.js"></script>
+    <script src="/vitour/app/js/shortcodes.js"></script>
+    <script src="/vitour/app/js/main.js"></script>
+
+    <script>
+        function toggleLang(e) {
+            e.stopPropagation();
+            document.getElementById('langBtn').classList.toggle('open');
+        }
+
+        document.addEventListener('click', function () {
+            document.getElementById('langBtn').classList.remove('open');
+        });
+    </script>
+</body>
+
+</html>

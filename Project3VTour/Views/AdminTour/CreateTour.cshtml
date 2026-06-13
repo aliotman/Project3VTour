@@ -1,0 +1,245 @@
+@using Project3VTour.Dtos.TourDtos
+@model CreateTourDto
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Yeni Tur Ekle";
+    ViewData["ActivePage"] = "Tours";
+}
+
+<div class="page-header mb-4">
+    <h1 class="page-title">Yeni Tur Ekle</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/AdminTour/Dashboard" style="color:var(--accent)">Ana Sayfa</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="/AdminTour/TourList" style="color:var(--accent)">Turlar</a>
+            </li>
+            <li class="breadcrumb-item active">Yeni Tur Ekle</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Adım göstergesi -->
+<div class="ht-card mb-4" style="padding:16px 20px;">
+    <div class="d-flex align-items-center gap-0">
+
+        <!-- Adım 1 — Aktif -->
+        <div class="d-flex align-items-center gap-2">
+            <div style="width:32px;height:32px;border-radius:50%;
+                        background:var(--accent);color:#fff;
+                        display:flex;align-items:center;justify-content:center;
+                        font-size:13px;font-weight:700;flex-shrink:0;">
+                1
+            </div>
+            <div>
+                <div style="font-size:12px;font-weight:600;color:var(--accent);">
+                    Temel Bilgiler
+                </div>
+                <div style="font-size:10.5px;color:var(--muted);">Başlık, fiyat, görsel</div>
+            </div>
+        </div>
+
+        <!-- Çizgi -->
+        <div style="flex:1;height:2px;background:var(--border);margin:0 16px;"></div>
+
+        <!-- Adım 2 — Pasif -->
+        <div class="d-flex align-items-center gap-2">
+            <div style="width:32px;height:32px;border-radius:50%;
+                        background:var(--border);color:var(--muted);
+                        display:flex;align-items:center;justify-content:center;
+                        font-size:13px;font-weight:700;flex-shrink:0;">
+                2
+            </div>
+            <div>
+                <div style="font-size:12px;font-weight:600;color:var(--muted);">
+                    Plan & Görseller
+                </div>
+                <div style="font-size:10.5px;color:var(--muted);">
+                    Gün planı, fotoğraflar
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bilgi notu -->
+    <div style="margin-top:14px;padding:10px 14px;background:#eef2ff;
+                border-radius:8px;border-left:3px solid var(--accent);
+                font-size:12.5px;color:var(--navy);">
+        <i class="ti ti-info-circle me-2"></i>
+        <strong>Adım 1/2:</strong> Turun temel bilgilerini girin.
+        Kaydettiğinizde otomatik olarak <strong>Adım 2</strong>'ye
+        (gün planı ve fotoğraf ekleme) yönlendirileceksiniz.
+    </div>
+</div>
+
+<!-- Form -->
+<form asp-action="CreateTour" asp-controller="AdminTour" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="row g-3">
+
+        <!-- Sol: Temel Bilgiler -->
+        <div class="col-lg-8">
+
+            <!-- Başlıklar -->
+            <div class="ht-card mb-3">
+                <div class="ht-card-title">
+                    <i class="ti ti-language me-2"></i>Tur Başlığı
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label-sm">Türkçe Başlık *</label>
+                        <input asp-for="Title.Tr" class="form-control-ht"
+                               placeholder="Örn: Kapadokya Turu" required />
+                        <span asp-validation-for="Title.Tr"
+                              class="text-danger" style="font-size:11px;"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-sm">İngilizce Başlık</label>
+                        <input asp-for="Title.En" class="form-control-ht"
+                               placeholder="e.g. Cappadocia Tour" />
+                        <span asp-validation-for="Title.En"
+                              class="text-danger" style="font-size:11px;"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-sm">Almanca Başlık</label>
+                        <input asp-for="Title.De" class="form-control-ht"
+                               placeholder="z.B. Kappadokien-Tour" />
+                        <span asp-validation-for="Title.De"
+                              class="text-danger" style="font-size:11px;"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Açıklama -->
+            <div class="ht-card mb-3">
+                <div class="ht-card-title">
+                    <i class="ti ti-file-text me-2"></i>Açıklama *
+                </div>
+                <textarea asp-for="Description" class="form-control-ht" rows="4"
+                          placeholder="Tur hakkında detaylı açıklama yazın…"
+                          required></textarea>
+                <span asp-validation-for="Description"
+                      class="text-danger" style="font-size:11px;"></span>
+            </div>
+
+            <!-- Detaylar -->
+            <div class="ht-card mb-3">
+                <div class="ht-card-title">
+                    <i class="ti ti-info-circle me-2"></i>Tur Detayları
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label-sm">Fiyat (₺) *</label>
+                        <input asp-for="Price" type="number" step="1" min="0"
+                               class="form-control-ht" placeholder="4500" required />
+                        <span asp-validation-for="Price"
+                              class="text-danger" style="font-size:11px;"></span>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label-sm">Kapasite *</label>
+                        <input asp-for="Capacity" type="number" min="1" max="100"
+                               class="form-control-ht" placeholder="20" required />
+                        <span asp-validation-for="Capacity"
+                              class="text-danger" style="font-size:11px;"></span>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label-sm">Gün Sayısı *</label>
+                        <input asp-for="DayCount" type="number" min="1" max="30"
+                               class="form-control-ht" placeholder="3" required />
+                        <span asp-validation-for="DayCount"
+                              class="text-danger" style="font-size:11px;"></span>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label-sm">Kategori *</label>
+                        <select asp-for="Badge" class="form-control-ht" required>
+                            <option value="">Seçin</option>
+                            <option value="1">Yurt Dışı</option>
+                            <option value="2">Yurt İçi</option>
+                        </select>
+                        <span asp-validation-for="Badge"
+                              class="text-danger" style="font-size:11px;"></span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sağ: Görsel & Durum -->
+        <div class="col-lg-4">
+
+            <!-- Kapak Görseli -->
+            <div class="ht-card mb-3">
+                <div class="ht-card-title">
+                    <i class="ti ti-photo me-2"></i>Kapak Görseli *
+                </div>
+                <label class="form-label-sm">Görsel URL</label>
+                <input asp-for="CoverImageUrl" class="form-control-ht"
+                       placeholder="https://…" id="coverUrlInput" required />
+                <span asp-validation-for="CoverImageUrl"
+                      class="text-danger" style="font-size:11px;"></span>
+
+                <div id="coverPreview"
+                     style="margin-top:12px;height:140px;border-radius:10px;
+                            background:var(--page);border:1px dashed var(--border);
+                            display:flex;align-items:center;justify-content:center;
+                            overflow:hidden;">
+                    <span style="font-size:12px;color:var(--muted);">Önizleme</span>
+                </div>
+            </div>
+
+            <!-- Durum -->
+            <div class="ht-card mb-3">
+                <div class="ht-card-title">
+                    <i class="ti ti-toggle-right me-2"></i>Durum
+                </div>
+                <div class="form-check form-switch mb-0">
+                    <input asp-for="IsStatus" class="form-check-input" type="checkbox"
+                           role="switch" id="isStatusSwitch" />
+                    <label class="form-check-label" for="isStatusSwitch"
+                           style="font-size:13px;color:var(--text);">Tur Aktif</label>
+                </div>
+                <p style="font-size:11px;color:var(--muted);margin-top:6px;">
+                    Pasif turlar sitede görünmez.
+                </p>
+            </div>
+
+            <!-- Sonraki adım açıklaması -->
+            <div style="padding:12px 14px;background:#f8faff;border:1px solid var(--border);
+                        border-radius:10px;font-size:12px;color:var(--muted);margin-bottom:16px;">
+                <i class="ti ti-arrow-right me-1" style="color:var(--accent);"></i>
+                Kaydettikten sonra <strong style="color:var(--navy);">Adım 2</strong>'de
+                gün planları ve tur fotoğraflarını ekleyebileceksiniz.
+            </div>
+
+            <!-- Butonlar -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn-ht-primary flex-fill justify-content-center">
+                    <i class="ti ti-arrow-right"></i> İleri
+                </button>
+                <a href="/AdminTour/TourList" class="btn-ht-outline">
+                    <i class="ti ti-x"></i> İptal
+                </a>
+            </div>
+
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        const urlInput = document.getElementById('coverUrlInput');
+        const preview  = document.getElementById('coverPreview');
+
+        urlInput?.addEventListener('input', () => {
+            const val = urlInput.value.trim();
+            preview.innerHTML = val
+                ? `<img src="${val}" style="width:100%;height:100%;object-fit:cover;" />`
+                : `<span style="font-size:12px;color:var(--muted);">Önizleme</span>`;
+        });
+    </script>
+}

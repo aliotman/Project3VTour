@@ -1,0 +1,116 @@
+@using Project3VTour.Dtos.TourDtos
+@model List<ResultTourDto>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Turlar";
+    ViewData["ActivePage"] = "Tours";
+
+    var search = Context.Request.Query["search"].ToString();
+    var filtered = string.IsNullOrEmpty(search)
+        ? Model
+        : Model?.Where(t =>
+            (t.Title?.Tr?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (t.Title?.En?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
+          ).ToList();
+}
+
+<div class="page-header d-flex align-items-start justify-content-between mb-4">
+    <div>
+        <h1 class="page-title">Turlar</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="/AdminTour/Dashboard" style="color:var(--accent)">Ana Sayfa</a>
+                </li>
+                <li class="breadcrumb-item active">Turlar</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="/AdminTour/CreateTour" class="btn-ht-primary">
+        <i class="ti ti-plus"></i> Yeni Tur Ekle
+    </a>
+</div>
+
+<div class="ht-card">
+    <div class="table-responsive">
+        <table class="ht-table">
+            <thead>
+                <tr>
+                    <th>Tur</th>
+                    <th>Gün</th>
+                    <th>Kapasite</th>
+                    <th>Fiyat</th>
+                    <th>Kategori</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if ((filtered ?? Model ?? new List<ResultTourDto>()).Any())
+                {
+                    @foreach (var tour in (filtered ?? Model ?? new List<ResultTourDto>()))
+                    {
+                        <tr>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:10px;">
+                                    @if (!string.IsNullOrEmpty(tour.CoverImageUrl))
+                                    {
+                                        <img src="@tour.CoverImageUrl" alt=""
+                                             style="width:40px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0;" />
+                                    }
+                                    else
+                                    {
+                                        <div style="width:40px;height:40px;border-radius:8px;background:var(--accent-mid);
+                                                    display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                            <i class="ti ti-map" style="color:var(--accent);"></i>
+                                        </div>
+                                    }
+                                    <div>
+                                        <div style="font-weight:500;font-size:13px;">@tour.Title?.Tr</div>
+                                        <div style="font-size:11px;color:var(--muted);">@tour.Title?.En</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@tour.DayCount Gün</td>
+                            <td>@tour.Capacity Kişi</td>
+                            <td style="font-weight:600;color:var(--accent);">₺@tour.Price.ToString("N0")</td>
+                            <td>
+                                <span class="ht-badge @(tour.Badge == 1 ? "badge-info" : "badge-success")">
+                                    @(tour.Badge == 1 ? "Yurt Dışı" : "Yurt İçi")
+                                </span>
+                            </td>
+                            <td>
+                                <span class="ht-badge @(tour.IsStatus ? "badge-success" : "badge-warning")">
+                                    @(tour.IsStatus ? "Aktif" : "Pasif")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="/AdminTour/TourDetail/@tour.TourId"
+                                       class="btn-ht-icon" title="Plan & Görsel Yönet">
+                                        <i class="ti ti-eye"></i>
+                                    </a>
+                                    <a href="/AdminTour/DeleteTour/@tour.TourId"
+                                       class="btn-ht-icon danger" title="Sil"
+                                       onclick="return confirm('Bu turu silmek istediğinize emin misiniz?')">
+                                        <i class="ti ti-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" style="text-align:center;color:var(--muted);padding:40px;">
+                            <i class="ti ti-map-off" style="font-size:32px;display:block;margin-bottom:8px;opacity:.4;"></i>
+                            Henüz tur eklenmemiş.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

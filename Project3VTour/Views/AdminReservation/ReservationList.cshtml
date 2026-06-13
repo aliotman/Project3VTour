@@ -1,0 +1,112 @@
+@using Project3VTour.Dtos.ReservationDtos
+@model List<ResultReservationDto>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Rezervasyonlar";
+    ViewData["ActivePage"] = "Reservations";
+
+    var tourNames = ViewBag.TourNames as Dictionary<string, string> ?? new Dictionary<string, string>();
+}
+
+<div class="page-header mb-4">
+    <h1 class="page-title">Rezervasyonlar</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/AdminTour/Dashboard" style="color:var(--accent)">Ana Sayfa</a>
+            </li>
+            <li class="breadcrumb-item active">Rezervasyonlar</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Özet -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+        <div class="ht-card text-center">
+            <div class="stat-label">Toplam Rezervasyon</div>
+            <div class="stat-value">@(Model?.Count ?? 0)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4">
+        <div class="ht-card text-center">
+            <div class="stat-label">Toplam Kişi</div>
+            <div class="stat-value" style="color:var(--accent);">
+                @(Model?.Sum(r => r.PersonCount) ?? 0)
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="ht-card text-center">
+            <div class="stat-label">Rezervasyon Yapılan Tur</div>
+            <div class="stat-value" style="color:var(--success);">
+                @(Model?.Select(r => r.TourId).Distinct().Count() ?? 0)
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ht-card">
+    <div class="table-responsive">
+        <table class="ht-table">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Tur</th>
+                    <th>E-posta</th>
+                    <th>Telefon</th>
+                    <th>Kişi</th>
+                    <th>Tarih</th>
+                    <th>Not</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var r in Model.OrderByDescending(x => x.ReservationDate))
+                    {
+                        <tr>
+                            <td style="font-weight:500;">@r.NameSurname</td>
+                            <td>
+                                <span style="font-size:12px;color:var(--accent);font-weight:500;">
+                                    @(tourNames.ContainsKey(r.TourId) ? tourNames[r.TourId] : "—")
+                                </span>
+                            </td>
+                            <td style="color:var(--muted);font-size:12px;">@r.Email</td>
+                            <td style="color:var(--muted);font-size:12px;">@r.Phone</td>
+                            <td>
+                                <span class="ht-badge badge-info">@r.PersonCount Kişi</span>
+                            </td>
+                            <td style="color:var(--muted);font-size:12px;">
+                                @r.ReservationDate.ToString("dd.MM.yyyy")
+                            </td>
+                            <td style="color:var(--muted);font-size:12px;max-width:160px;
+                                       overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                @(string.IsNullOrEmpty(r.Description) ? "—" : r.Description)
+                            </td>
+                            <td>
+                                <a href="/AdminReservation/DeleteReservation/@r.ReservationId"
+                                   class="btn-ht-icon danger"
+                                   onclick="return confirm('Bu rezervasyonu silmek istediğinize emin misiniz?')"
+                                   title="Sil">
+                                    <i class="ti ti-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" style="text-align:center;color:var(--muted);padding:40px;">
+                            <i class="ti ti-calendar-off" style="font-size:32px;display:block;margin-bottom:8px;opacity:.4;"></i>
+                            Henüz rezervasyon yapılmamış.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

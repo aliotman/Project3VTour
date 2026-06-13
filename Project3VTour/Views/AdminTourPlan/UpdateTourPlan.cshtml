@@ -1,0 +1,77 @@
+@using Project3VTour.Dtos.TourPlanDtos
+@model GetTourPlanDto
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Gün Planını Düzenle";
+    ViewData["ActivePage"] = "Tours";
+    string tourId = ViewBag.TourId ?? Model?.TourId ?? "";
+}
+
+<div class="page-header mb-4">
+    <h1 class="page-title">Gün Planını Düzenle</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/AdminTour/Dashboard" style="color:var(--accent)">Ana Sayfa</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="/AdminTour/TourList" style="color:var(--accent)">Turlar</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="/AdminTour/TourDetail/@tourId" style="color:var(--accent)">Tur Detayı</a>
+            </li>
+            <li class="breadcrumb-item active">Gün Planı Düzenle</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="ht-card">
+            <div class="ht-card-title mb-4">
+                <i class="ti ti-edit me-2"></i>@Model?.DayNumber. Gün — @Model?.Title
+            </div>
+
+            <form asp-action="UpdateTourPlan" asp-controller="AdminTourPlan" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="TourPlanId" />
+                <input type="hidden" asp-for="TourId" />
+
+                <div class="row g-3">
+                    <div class="col-3">
+                        <label class="form-label-sm">Gün Numarası *</label>
+                        <input asp-for="DayNumber" type="number" min="1"
+                               class="form-control-ht" required />
+                        <span asp-validation-for="DayNumber"
+                              class="text-danger" style="font-size:11px;"></span>
+                    </div>
+                    <div class="col-9">
+                        <label class="form-label-sm">Gün Başlığı *</label>
+                        <input asp-for="Title" class="form-control-ht"
+                               placeholder="Örn: Varış ve Şehir Turu" required />
+                        <span asp-validation-for="Title"
+                              class="text-danger" style="font-size:11px;"></span>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label-sm">Açıklama *</label>
+                        <textarea asp-for="Description" class="form-control-ht"
+                                  rows="6"
+                                  placeholder="Bu günde yapılacak aktiviteler…"
+                                  required></textarea>
+                        <span asp-validation-for="Description"
+                              class="text-danger" style="font-size:11px;"></span>
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn-ht-primary">
+                            <i class="ti ti-device-floppy"></i> Güncelle
+                        </button>
+                        <a href="/AdminTour/TourDetail/@tourId" class="btn-ht-outline">
+                            <i class="ti ti-x"></i> İptal
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

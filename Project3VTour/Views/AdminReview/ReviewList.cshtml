@@ -1,0 +1,177 @@
+@using Project3VTour.Dtos.ReviewDtos
+@model List<ResultReviewDto>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Yorumlar";
+    ViewData["ActivePage"] = "Reviews";
+
+    var tourNames = ViewBag.TourNames as Dictionary<string, string>
+                   ?? new Dictionary<string, string>();
+}
+
+<div class="page-header mb-4">
+    <h1 class="page-title">Yorumlar</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/AdminTour/Dashboard" style="color:var(--accent)">Ana Sayfa</a>
+            </li>
+            <li class="breadcrumb-item active">Yorumlar</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Özet Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="ht-card text-center">
+            <div class="stat-label">Toplam Yorum</div>
+            <div class="stat-value">@(Model?.Count ?? 0)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="ht-card text-center">
+            <div class="stat-label">Ortalama Puan</div>
+            <div class="stat-value" style="color:var(--warning);">
+                @(Model != null && Model.Any()
+                    ? Model.Average(r => r.Score).ToString("F1")
+                    : "—")
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="ht-card text-center">
+            <div class="stat-label">Yayında</div>
+            <div class="stat-value" style="color:var(--success);">
+                @(Model?.Count(r => r.Status) ?? 0)
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="ht-card text-center">
+            <div class="stat-label">Onay Bekleyen</div>
+            <div class="stat-value" style="color:var(--warning);">
+                @(Model?.Count(r => !r.Status) ?? 0)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Yorum Listesi -->
+<div class="ht-card">
+    @if (Model != null && Model.Any())
+    {
+        <div class="d-flex flex-column">
+            @foreach (var review in Model.OrderByDescending(r => r.ReviewDate))
+            {
+                <div style="display:flex;gap:14px;padding:16px 0;
+                            border-bottom:1px solid var(--border);align-items:flex-start;">
+
+                    <!-- Avatar -->
+                    <div style="width:40px;height:40px;border-radius:50%;flex-shrink:0;
+                                background:var(--accent-mid);color:var(--accent);
+                                display:flex;align-items:center;justify-content:center;
+                                font-size:15px;font-weight:700;">
+                        @(review.NameSurname?.Length > 0
+                            ? review.NameSurname[0].ToString().ToUpper()
+                            : "?")
+                    </div>
+
+                    <!-- İçerik -->
+                    <div style="flex:1;min-width:0;">
+                        <div style="display:flex;align-items:center;flex-wrap:wrap;
+                                    gap:8px;margin-bottom:5px;">
+                            <span style="font-size:13px;font-weight:600;color:var(--navy);">
+                                @review.NameSurname
+                            </span>
+                            <span style="font-size:11.5px;color:var(--accent);font-weight:500;">
+                                @(tourNames.ContainsKey(review.TourId)
+                                    ? tourNames[review.TourId]
+                                    : "—")
+                            </span>
+                            <!-- Yıldızlar -->
+                            <span style="color:var(--warning);font-size:13px;letter-spacing:1px;">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    @(i <= review.Score ? "★" : "☆")
+                                }
+                            </span>
+                            <!-- Durum etiketi -->
+                            <span class="ht-badge @(review.Status ? "badge-success" : "badge-warning")"
+                                  style="font-size:10px;">
+                                @(review.Status ? "Yayında" : "Bekliyor")
+                            </span>
+                            <span style="font-size:11px;color:var(--muted);">
+                                @review.ReviewDate.ToString("dd.MM.yyyy")
+                            </span>
+                        </div>
+                        <p style="font-size:12.5px;color:var(--muted);margin:0;line-height:1.6;">
+                            @review.Detail
+                        </p>
+                    </div>
+
+                    <div class="d-flex gap-1 flex-shrink-0 align-items-center">
+
+                        @* Durum değiştirme buton *@
+                        @if (!review.Status)
+                        {
+                            <!-- Şu an Bekliyor / Yayına Al -->
+                            <form asp-action="UpdateReviewStatus"
+                                  asp-controller="AdminReview" method="post"
+                                  style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@review.ReviewId" />
+                                <input type="hidden" name="status" value="true" />
+                                <button type="submit"
+                                        class="btn-ht-icon"
+                                        style="border-color:var(--success);color:var(--success);
+                                               background:#e8f9f1;white-space:nowrap;
+                                               width:auto;padding:0 10px;font-size:11px;font-weight:500;"
+                                        title="Yayına Al">
+                                    <i class="ti ti-check me-1"></i>Yayına Al
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <!-- Şu an Yayında / Beklemeye Al -->
+                            <form asp-action="UpdateReviewStatus"
+                                  asp-controller="AdminReview" method="post"
+                                  style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@review.ReviewId" />
+                                <input type="hidden" name="status" value="false" />
+                                <button type="submit"
+                                        class="btn-ht-icon"
+                                        style="border-color:var(--warning);color:var(--warning);
+                                               background:#fff5e5;white-space:nowrap;
+                                               width:auto;padding:0 10px;font-size:11px;font-weight:500;"
+                                        title="Beklemeye Al">
+                                    <i class="ti ti-clock me-1"></i>Beklemeye Al
+                                </button>
+                            </form>
+                        }
+
+                        <!-- Sil -->
+                        <a href="/AdminReview/DeleteReview/@review.ReviewId"
+                           class="btn-ht-icon danger"
+                           onclick="return confirm('Bu yorumu silmek istediğinize emin misiniz?')"
+                           title="Sil">
+                            <i class="ti ti-trash"></i>
+                        </a>
+                    </div>
+
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div style="text-align:center;color:var(--muted);padding:50px;">
+            <i class="ti ti-message-off"
+               style="font-size:36px;display:block;margin-bottom:10px;opacity:.4;"></i>
+            Henüz yorum yapılmamış.
+        </div>
+    }
+</div>
